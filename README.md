@@ -27,7 +27,7 @@
 python -m http.server 8000
 ```
 
-브라우저에서 `http://localhost:8000/`을 엽니다. 게임은 별도 번들 없이 원본 HTML과 모듈을 HTTP 서버에서 읽습니다.
+브라우저에서 `http://localhost:8000/`을 엽니다. 로컬 개발에서는 원본 HTML과 모듈을 HTTP 서버에서 읽습니다.
 
 ## 관련 문서
 
@@ -35,3 +35,7 @@ python -m http.server 8000
 - [개발 지침](AGENTS.md)
 - [이전 README 기록](docs/readme-archive.md)
 - [공통 개발 규칙](https://github.com/byh-playground/bloom-reference)
+
+## Pages 배포
+
+[Pages 워크플로](.github/workflows/pages.yml)는 PR과 게시 시 같은 절차로 `_site`를 만듭니다. 고정된 GameKit의 `browser-build.mjs stage _site`로 브라우저 코드와 공통 로더를 패키징하고 `browser-build.mjs verify _site`로 결과물을 검사합니다. 검증을 통과한 산출물만 게시하며 빌드 결과는 소스에 커밋하지 않습니다.

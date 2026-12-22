@@ -1,4 +1,4 @@
-name: Verify and publish source to Pages
+name: Verify GameKit browser release and deploy Pages
 on:
   pull_request:
   push:
@@ -20,13 +20,31 @@ jobs:
           for file in src/main.js src/visual/*.js; do node --check "$file"; done
           test -s src/styles/main.css
           git diff --check
-      - name: Copy unmodified source and record provenance
+      - name: Stage browser sources
         run: |
           test -s index.html
           mkdir _site
           cp index.html _site/index.html
           cp -R src _site/src
           cp -R assets _site/assets
+      - name: Check out pinned GameKit browser tools
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: byh-playground/bloom-gamekit
+          ref: v0.69.13
+          path: .browser-kit
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /browser-build.mjs
+            /browser-loader.js
+      - name: Bundle and verify the staged release
+        run: |
+          npm install --prefix .browser-kit --ignore-scripts --no-package-lock --no-save --no-audit --no-fund esbuild@0.28.2
+          node .browser-kit/browser-build.mjs stage _site
+          node .browser-kit/browser-build.mjs verify _site
+      - name: Record deployed artifact provenance
+        run: |
           python3 - <<'PY'
           import hashlib
           import json
@@ -34,7 +52,7 @@ jobs:
           import re
           from pathlib import Path
 
-          html_bytes = Path("index.html").read_bytes()
+          html_bytes = Path("_site/index.html").read_bytes()
           html = html_bytes.decode("utf-8")
           game_source = Path("src/main.js").read_text(encoding="utf-8")
           dependencies = json.loads(Path("docs/dependencies.json").read_text(encoding="utf-8"))
