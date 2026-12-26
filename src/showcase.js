@@ -24,6 +24,11 @@ const SHOWCASE = installShowcase({
     "selector": "#startBtn"
   },
   {
+    "atMs": 1650,
+    "action": "click",
+    "selector": "#statsStart"
+  },
+  {
     "atMs": 2200,
     "action": "key",
     "code": "KeyW",
